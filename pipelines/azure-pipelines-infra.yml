@@ -1,0 +1,64 @@
+# Deploys the Azure ML platform in infra/.
+#   Pull request -> build + lint + what-if (never deploys)
+#   main         -> the same checks, then deploy to dev; prod only when deployProd is ticked
+
+trigger:
+  branches:
+    include: [main]
+  paths:
+    include:
+      - infra
+      - pipelines/azure-pipelines-infra.yml
+      - pipelines/templates/deploy-infra.yml
+
+# Applies to GitHub repos. In Azure Repos, use a build validation branch policy instead.
+pr:
+  branches:
+    include: [main]
+  paths:
+    include:
+      - infra
+      - pipelines/azure-pipelines-infra.yml
+      - pipelines/templates/deploy-infra.yml
+
+parameters:
+  - name: deployProd
+    displayName: Deploy to prod after dev
+    type: boolean
+    default: false
+
+variables:
+  bicepVersion: v0.47.16
+
+pool:
+  vmImage: ubuntu-latest
+
+stages:
+  - stage: Build
+    displayName: Build and lint
+    jobs:
+      - job: Build
+        steps:
+          - script: |
+              set -euo pipefail
+              az bicep install --version "$(bicepVersion)"
+              az bicep lint --file infra/main.bicep
+              for file in infra/params/*.bicepparam; do
+                az bicep build-params --file "$file" --stdout > /dev/null
+              done
+            displayName: Lint Bicep and compile parameters
+
+  - template: templates/deploy-infra.yml
+    parameters:
+      environment: dev
+      serviceConnection: sc-energy-dev
+      resourceGroup: rg-energy-dev
+      dependsOn: Build
+
+  - ${{ if eq(parameters.deployProd, true) }}:
+      - template: templates/deploy-infra.yml
+        parameters:
+          environment: prod
+          serviceConnection: sc-energy-prod
+          resourceGroup: rg-energy-prod
+          dependsOn: Deploy_dev
