@@ -7,4 +7,4 @@ param environment = 'dev'
 param enablePurgeProtection = false
 
 // az ad signed-in-user show --query id -o tsv
-param developerObjectId = ''
+param developerObjectId = '66ad91f7-5bc5-4d17-a1ed-dc9606f5ccc5'
