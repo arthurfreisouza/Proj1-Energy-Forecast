@@ -52,7 +52,7 @@ stages:
     parameters:
       environment: dev
       serviceConnection: sc-energy-dev
-      resourceGroup: arthur-rg-test
+      resourceGroup: rg-energy-test
       dependsOn: Build
 
   - ${{ if eq(parameters.deployProd, true) }}:
