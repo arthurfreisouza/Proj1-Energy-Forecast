@@ -51,7 +51,7 @@ stages:
   - template: templates/deploy-infra.yml
     parameters:
       environment: dev
-      serviceConnection: sc-energy-dev
+      serviceConnection: servie-conn-2
       resourceGroup: rg-energy-test
       dependsOn: Build
 
